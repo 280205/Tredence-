@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Workflow Engine API",
+    "description": "API collection for testing the workflow engine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "List Tools",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/tools/list",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["tools", "list"]
+        }
+      }
+    },
+    {
+      "name": "Create Code Review Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nodes\": [\n    {\n      \"name\": \"extract\",\n      \"type\": \"standard\",\n      \"function\": \"extract_functions\"\n    },\n    {\n      \"name\": \"analyze\",\n      \"type\": \"standard\",\n      \"function\": \"check_complexity\"\n    },\n    {\n      \"name\": \"detect\",\n      \"type\": \"standard\",\n      \"function\": \"detect_issues\"\n    },\n    {\n      \"name\": \"improve\",\n      \"type\": \"loop\",\n      \"function\": \"suggest_improvements\",\n      \"loop_condition\": \"quality_score >= 70\",\n      \"max_iterations\": 5\n    }\n  ],\n  \"edges\": [\n    {\"from_node\": \"extract\", \"to_node\": \"analyze\"},\n    {\"from_node\": \"analyze\", \"to_node\": \"detect\"},\n    {\"from_node\": \"detect\", \"to_node\": \"improve\"}\n  ],\n  \"start_node\": \"extract\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/graph/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "create"]
+        }
+      }
+    },
+    {
+      "name": "Run Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"graph_id\": \"REPLACE_WITH_GRAPH_ID\",\n  \"initial_state\": {\n    \"code\": \"def calculate(x, y):\\n    return x + y\\n\\ndef process(items):\\n    result = []\\n    for item in items:\\n        result.append(item * 2)\\n    return result\",\n    \"quality_threshold\": 70\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/graph/run",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "run"]
+        }
+      }
+    },
+    {
+      "name": "Get Workflow State",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/graph/state/REPLACE_WITH_RUN_ID",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "state", "REPLACE_WITH_RUN_ID"]
+        }
+      }
+    },
+    {
+      "name": "List Graphs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/graph/list",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "list"]
+        }
+      }
+    },
+    {
+      "name": "Create Simple Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nodes\": [\n    {\n      \"name\": \"extract\",\n      \"type\": \"standard\",\n      \"function\": \"extract_functions\"\n    }\n  ],\n  \"edges\": [],\n  \"start_node\": \"extract\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/graph/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "create"]
+        }
+      }
+    },
+    {
+      "name": "Create Branching Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nodes\": [\n    {\n      \"name\": \"check\",\n      \"type\": \"standard\",\n      \"function\": \"check_complexity\"\n    },\n    {\n      \"name\": \"simple_path\",\n      \"type\": \"standard\",\n      \"function\": \"extract_functions\"\n    },\n    {\n      \"name\": \"complex_path\",\n      \"type\": \"standard\",\n      \"function\": \"detect_issues\"\n    }\n  ],\n  \"edges\": [\n    {\"from_node\": \"check\", \"to_node\": \"simple_path\", \"condition\": \"complexity_score < 50\"},\n    {\"from_node\": \"check\", \"to_node\": \"complex_path\", \"condition\": \"complexity_score >= 50\"}\n  ],\n  \"start_node\": \"check\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/graph/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["graph", "create"]
+        }
+      }
+    }
+  ]
+}
